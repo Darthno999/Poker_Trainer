@@ -29,6 +29,18 @@ const SEAT_POSITIONS = [
   },
 ];
 
+// Keep the dealer and side seats in frame above the compact betting controls.
+const MOBILE_SEAT = {
+  position: new THREE.Vector3(0, 7.7, -8.5),
+  lookAt: new THREE.Vector3(0, 2.55, 0.4),
+};
+
+function seatView(index) {
+  return index === 0 && window.matchMedia('(pointer: coarse)').matches
+    ? MOBILE_SEAT
+    : SEAT_POSITIONS[index];
+}
+
 const TWEEN_DURATION = 800; // ms
 const CLOSE_UP_MARGIN = 1.25;  // free space around the cards in a close-up
 const CLOSE_UP_SHIFT  = 0.12;  // cards drawn a bit above the centre, clear of the action bar
@@ -45,7 +57,7 @@ export class CameraMoves {
    * @param {number} handIndex
    */
   zoomToSeat(handIndex) {
-    const seat = SEAT_POSITIONS[handIndex];
+    const seat = seatView(handIndex);
     if (!seat) return;
     this.controller.setMode('fixed');
 
@@ -101,7 +113,7 @@ export class CameraMoves {
    * @returns {Promise<void>}
    */
   backToSeat(handIndex, duration = 550) {
-    const seat = SEAT_POSITIONS[handIndex];
+    const seat = seatView(handIndex);
     this.controller.setMode('seat');
     return new Promise((resolve) => {
       this.controller.tweenTo(seat.position, seat.lookAt, duration, resolve);

@@ -84,6 +84,7 @@ export class InviteCard {
   }
 
   _drawFace(ctx, w, h) {
+    const training = this.section.id === 'ranges';
     // Paper and a double gold frame
     ctx.fillStyle = '#f7e7c4';
     ctx.fillRect(0, 0, w, h);
@@ -97,9 +98,9 @@ export class InviteCard {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '70px Rye, Georgia, serif';
-    ctx.fillText('INVITATION', w / 2, 150, w - 110);
+    ctx.fillText(training ? 'RANGES' : 'INVITATION', w / 2, 150, w - 110);
     ctx.font = '44px "Lilita One", "Trebuchet MS", sans-serif';
-    ctx.fillText('Table en ligne', w / 2, 240, w - 110);
+    ctx.fillText(training ? 'Entraînement' : 'Table en ligne', w / 2, 240, w - 110);
 
     // Red wax seal with a spade
     ctx.fillStyle = '#a3241a';
@@ -115,7 +116,7 @@ export class InviteCard {
 
     ctx.fillStyle = '#5a2a12';
     ctx.font = '38px "Lilita One", "Trebuchet MS", sans-serif';
-    ctx.fillText('Joue contre tes amis', w / 2, 630, w - 110);
+    ctx.fillText(training ? 'Étudie tes mains' : 'Joue contre tes amis', w / 2, 630, w - 110);
 
     if (this.count > 0) {
       // Red badge, top right: invitations waiting

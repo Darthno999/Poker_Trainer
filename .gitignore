@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-mobile/
+.env
+.env.mobile
+.env.*.local
+.env.local
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+*.apk
+*.aab
+*.ipa
+certs/*.key

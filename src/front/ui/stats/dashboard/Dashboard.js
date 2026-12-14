@@ -16,6 +16,7 @@
  */
 
 import { gamesApi } from '../../../net/gamesApi.js';
+import { fetchApi, serverOrigin } from '../../../net/backend.js';
 import { watchHands } from '../../../net/statsLive.js';
 import { Chart, curveChart, resultByDayChart, styleChart, rateChart, actionsChart, STREETS } from './charts.js';
 import { PERIODS, LEVELS, OPPONENTS, defaultFilters, toQuery, describe } from './filters.js';
@@ -82,6 +83,15 @@ export class Dashboard {
     this.$content = $('.dash-content');
     this.$dates = $('.dash-dates');
     this.$csv = $('.dash-csv');
+    if (serverOrigin) {
+      const sample = new File([], 'poker-mains.csv', { type: 'text/csv' });
+      this.shareCsv = Boolean(navigator.canShare?.({ files: [sample] }));
+      this.$csv.textContent = this.shareCsv ? 'Partager CSV' : 'Copier CSV';
+      this.$csv.addEventListener('click', (event) => {
+        event.preventDefault();
+        this._shareCsv();
+      });
+    }
     this.$liveText = $('.dash-live-text');
     this.$live = $('.dash-live');
 
@@ -124,7 +134,7 @@ export class Dashboard {
   /** Load the numbers for the current filters and draw them. */
   async refresh(fromLive = false) {
     const query = toQuery(this.filters);
-    this.$csv.href = gamesApi.exportCsvUrl(query);
+    this.$csv.href = serverOrigin ? '#' : gamesApi.exportCsvUrl(query);
     const res = await gamesApi.dashboard(query);
     if (this._destroyed) return;
     if (!res.ok) {
@@ -138,6 +148,22 @@ export class Dashboard {
   }
 
   // ── Private ──
+
+  async _shareCsv() {
+    try {
+      const res = await fetchApi(gamesApi.exportCsvUrl(toQuery(this.filters)));
+      if (!res.ok) throw new Error('Export failed');
+      const file = new File([await res.blob()], 'poker-mains.csv', { type: 'text/csv' });
+      if (this.shareCsv) {
+        await navigator.share({ files: [file] });
+      } else {
+        await navigator.clipboard.writeText(await file.text());
+        this._liveStatus('CSV copié dans le presse-papiers', true, true);
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') this._liveStatus('Export CSV indisponible', false, true);
+    }
+  }
 
   _syncFilters() {
     this.root.querySelectorAll('[data-period]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.period === this.filters.period)));

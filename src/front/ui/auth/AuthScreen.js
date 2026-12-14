@@ -47,7 +47,8 @@ export class AuthScreen {
   show(mode = 'login') {
     if (!this._root) this._build();
     this._setMode(mode);
-    this._fields.email.input.focus();
+    // Keep the keyboard closed until a field is tapped, so guests can enter directly.
+    if (!window.matchMedia('(pointer: coarse)').matches) this._fields.email.input.focus();
   }
 
   hide() {

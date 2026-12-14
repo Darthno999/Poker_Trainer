@@ -218,6 +218,22 @@ export function injectStatsStyles() {
       .stats-body { padding: .8rem; }
       .board .hide-small { display: none; }
     }
+
+    @media (max-height: 600px) and (orientation: landscape) {
+      .stats { padding: 8px 10px 14px; }
+      .stats-panel { padding: 6px 10px 10px; gap: 6px; }
+      .stats-head { display: none; }
+      .stats-close { top: 8px; right: 8px; width: 44px; height: 44px; font-size: 1.15rem; }
+      .stats-tabs {
+        flex-wrap: nowrap;
+        flex: none;
+        overflow-x: auto;
+        margin-right: 52px;
+        padding: 2px 0 6px;
+      }
+      .stats-tabs .wood-btn { flex: 1 0 auto; padding: 6px 10px; font-size: 1rem; }
+      .stats-body { min-height: 0; padding: 12px; font-size: 1rem; }
+    }
   `;
   document.head.appendChild(style);
 }

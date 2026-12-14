@@ -53,8 +53,11 @@ export class RaisePanel {
     this._drawPresets();
     this._setAmount(min);
     this.el.classList.add('open');
-    this._input.focus();
-    this._input.select();
+    // On a phone the keyboard would cover the slider and presets.
+    if (window.matchMedia('(pointer: fine)').matches) {
+      this._input.focus();
+      this._input.select();
+    }
   }
 
   close() {

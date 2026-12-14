@@ -185,6 +185,46 @@ export function injectNewGameStyles() {
       .opponent .seg { width: 100%; }
       .opponent .seg .wood-btn { flex: 1; }
     }
+
+    @media (max-height: 600px) and (orientation: landscape) {
+      .start-intro, .start-block:has(.opponent:only-child) .start-all { display: none; }
+      .start-menu, .start-block, .start-settings { gap: 10px; }
+      .start-block { padding: 10px 12px 14px; }
+      .start-block-head, .start-setting, .opponent { gap: 8px; }
+      .start-menu .saloon-label, .start-setting-label { font-size: 1.1rem; }
+      .seg .wood-btn { min-width: 44px; min-height: 44px; padding: 4px 8px; font-size: 1rem; }
+      .opponent { padding: 6px 8px 10px; }
+      .opponent-avatar { width: 36px; height: 36px; border-width: 3px; font-size: 1.35rem; }
+      .opponent-name { font-size: 1.1rem; }
+      .opponent-hint { font-size: .9rem; }
+      .start-actions {
+        bottom: calc(-1 * var(--panel-pad-bottom));
+        margin: 0 calc(-1 * var(--panel-pad-x)) calc(-1 * var(--panel-pad-bottom));
+        padding: 10px var(--panel-pad-x) 12px;
+        background: linear-gradient(180deg, transparent, var(--wood-lo) 10px);
+      }
+      .start-actions .wood-btn { min-height: 44px; padding: 6px 18px; font-size: 1.15rem; }
+    }
+
+    @media (min-width: 720px) and (max-height: 600px) {
+      .start-menu {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+      }
+      .start-block { padding: 8px 10px 12px; }
+      .start-block-head, .start-setting, .seg { gap: 4px; }
+      .start-menu .saloon-label { font-size: .95rem; letter-spacing: 0; }
+      .start-setting-label { font-size: 1rem; }
+      .opponent { display: grid; gap: 4px; padding: 2px 6px 6px; }
+      .opponent-avatar, .start-block:has(.start-settings) .start-block-head { display: none; }
+      .opponent-name { font-size: 1rem; }
+      .opponent-hint { line-height: 1.1; }
+      .start-menu .seg--small { width: 100%; }
+      .seg--small .wood-btn { flex: 1; padding-inline: 4px; }
+      .start-block:has(.start-settings) { position: sticky; top: 0; }
+      .start-actions { grid-column: 1 / -1; }
+    }
   `;
   document.head.appendChild(style);
 }

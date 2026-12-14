@@ -18,7 +18,7 @@
 import { randomInt } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { RULES } from '../../../src/back/auth/rules.js';
-import { SESSION_COOKIE } from './sessions.js';
+import { SESSION_COOKIE, sessionToken } from './sessions.js';
 import { registerSchema, loginSchema, meSchema } from './schemas.js';
 
 const TRY_LIMIT = { max: 10, timeWindow: '1 minute' };
@@ -40,6 +40,10 @@ export async function authRoutes(app) {
 
   const startSession = async (reply, userId) => {
     const { token, expiresAt } = await sessions.create(userId);
+    if (reply.request.mobileClient) {
+      reply.header('Cache-Control', 'no-store').header('X-Mobile-Session', token);
+      return;
+    }
     reply.setCookie(SESSION_COOKIE, token, {
       httpOnly: true,               // unreadable from JavaScript: an XSS can't steal it
       secure: config.secureCookies, // HTTPS only (production)
@@ -79,13 +83,13 @@ export async function authRoutes(app) {
   });
 
   app.post('/logout', async (req, reply) => {
-    await sessions.destroy(req.cookies[SESSION_COOKIE]);
-    reply.clearCookie(SESSION_COOKIE, { path: '/' });
+    await sessions.destroy(sessionToken(req));
+    if (!req.mobileClient) reply.clearCookie(SESSION_COOKIE, { path: '/' });
     return reply.code(204).send();
   });
 
   app.get('/me', { schema: meSchema }, async (req, reply) => {
-    const user = await sessions.userFor(req.cookies[SESSION_COOKIE]);
+    const user = await sessions.userFor(sessionToken(req));
     return { user }; // null when not logged in
   });
 }

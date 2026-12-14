@@ -38,10 +38,7 @@ export class CardPicker {
     this._updateMouse(event);
     this._raycaster.setFromCamera(this._mouse, this.camera);
 
-    // Collect all card meshes from all hands
-    const meshes = this.startCards.hands.flatMap((h) => h.getMeshes());
-
-    const intersects = this._raycaster.intersectObjects(meshes, false);
+    const intersects = this._raycaster.intersectObjects(this.startCards.targets, false);
     if (intersects.length === 0) return null;
 
     const hit = intersects[0].object;

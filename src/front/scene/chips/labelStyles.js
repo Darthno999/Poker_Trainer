@@ -55,6 +55,49 @@ export function injectChipLabelStyles() {
       color: var(--red-lo);
     }
     .chip-label[hidden] { display: none; }
+    .chip-seat { display: contents; }
+
+    @media (orientation: landscape) and (max-height: 600px) {
+      .chip-label {
+        padding: 2px 6px;
+        border-width: 2px;
+        border-radius: 7px;
+        box-shadow: 0 2px 0 var(--outline);
+        font-size: clamp(12px, 1.8vw, 15px);
+        /* Discard desktop projection after a resize. */
+        visibility: visible !important;
+      }
+      .chip-seat {
+        position: absolute;
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        transform: translate(-50%, -50%);
+      }
+      .chip-seat.far { top: 39%; }
+      .chip-seat.near { top: 56%; }
+      .chip-seat.far.left { left: 28%; }
+      .chip-seat.far.right { left: 72%; }
+      .chip-seat.near.left { left: 11%; }
+      .chip-seat.near.right { left: 89%; }
+      .chip-seat.player { left: 68%; top: 57%; }
+      .chip-seat .chip-label { position: static; transform: none !important; }
+      .chip-label .seat-name {
+        display: inline-block;
+        max-width: 11vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: bottom;
+      }
+      .chip-label.bet, .chip-label .hand { font-size: 12px; }
+      .chip-label.folded { opacity: .7; }
+      .chip-label.pot {
+        top: 44%;
+        left: 50%;
+        transform: translate(-50%, -50%) !important;
+        font-size: 14px;
+      }
+    }
   `;
   document.head.appendChild(style);
 }

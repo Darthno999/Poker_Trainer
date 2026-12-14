@@ -54,9 +54,13 @@ function injectStyles() {
     }
 
     .panel-body {
+      --panel-pad-x: 1.6rem;
+      --panel-pad-bottom: 1.8rem;
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding: 1.2rem 1.6rem 1.8rem;
+      overscroll-behavior: contain;
+      padding: 1.2rem var(--panel-pad-x) var(--panel-pad-bottom);
       position: relative;
       z-index: 1;
     }
@@ -82,8 +86,35 @@ function injectStyles() {
 
     @media (max-width: 480px) {
       .panel-header { margin-inline: 2.2rem; }
-      .panel-body { padding-inline: 1rem; }
+      .panel-body { --panel-pad-x: 1rem; }
       .overlay-close { top: -14px; right: -8px; }
+    }
+
+    @media (orientation: landscape) and (max-height: 600px) {
+      .overlay-panel {
+        width: min(800px, calc(100vw - 32px));
+        max-height: calc(100% - 44px);
+        margin-top: 16px;
+      }
+      .panel-header { margin-top: -22px; }
+      .panel-sign {
+        padding: 5px 22px 7px;
+        font-size: 21px;
+        border-width: 3px;
+        box-shadow: inset 0 3px 0 #fff4, 0 4px 0 var(--outline);
+      }
+      .panel-body {
+        --panel-pad-x: 12px;
+        --panel-pad-bottom: 10px;
+        padding-top: 10px;
+      }
+      .overlay-close {
+        top: -18px;
+        right: -8px;
+        width: 44px;
+        height: 44px;
+        font-size: 18px;
+      }
     }
   `;
   document.head.appendChild(style);

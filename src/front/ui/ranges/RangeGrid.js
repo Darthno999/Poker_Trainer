@@ -43,7 +43,10 @@ export class RangeGrid {
       }
     }
 
-    this._stopPaint = () => { this._painting = false; };
+    this._stopPaint = () => {
+      this._painting = false;
+      this._touchStart = null;
+    };
     if (!interactive) return;
 
     const handAt = (e) => e.target.closest?.('.cell')?.dataset.hand;
@@ -59,35 +62,54 @@ export class RangeGrid {
       const hand = handAt(e);
       if (hand && !this.paintMode) onSelect?.(hand);
     });
-    // Painting: press on a cell, drag over others (works with touch too)
+    // Let the browser claim vertical touch gestures for scrolling before
+    // painting anything. A tap paints on release, a horizontal drag paints a row.
     el.addEventListener('pointerdown', (e) => {
       const hand = handAt(e);
-      if (!hand || !this.paintMode) return;
+      if (!hand || !this.paintMode || !e.isPrimary) return;
+      if (e.pointerType === 'touch') {
+        this._touchStart = { hand, x: e.clientX, y: e.clientY };
+        return;
+      }
       e.preventDefault();
       this._painting = true;
       onPaint?.(hand);
     });
     el.addEventListener('pointermove', (e) => {
+      if (!e.isPrimary) return;
+      if (this._touchStart) {
+        const { hand, x, y } = this._touchStart;
+        if (Math.abs(e.clientX - x) <= Math.max(8, Math.abs(e.clientY - y))) return;
+        this._touchStart = null;
+        this._painting = true;
+        onPaint?.(hand);
+      }
       if (!this._painting) return;
       const hand = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.cell')?.dataset.hand;
       if (hand) onPaint?.(hand);
     });
+    el.addEventListener('pointerup', (e) => {
+      if (e.isPrimary && this._touchStart) onPaint?.(this._touchStart.hand);
+    });
     window.addEventListener('pointerup', this._stopPaint);
+    window.addEventListener('pointercancel', this._stopPaint);
   }
 
   /** Remove the window listener (the screen closes). */
   destroy() {
     window.removeEventListener('pointerup', this._stopPaint);
+    window.removeEventListener('pointercancel', this._stopPaint);
   }
 
   /** End the current stroke: the pointer stays down but paints nothing more (pipette). */
   stopPainting() {
-    this._painting = false;
+    this._stopPaint();
   }
 
   setPaintMode(on) {
+    this.stopPainting();
     this.paintMode = on;
-    this.el.style.touchAction = on ? 'none' : '';
+    this.el.style.touchAction = on ? 'pan-y' : '';
   }
 
   setZones(on) {

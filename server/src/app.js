@@ -13,6 +13,7 @@ import { PrismaClient } from '@prisma/client';
 import { Passwords } from './auth/password.js';
 import { Sessions } from './auth/sessions.js';
 import { authRoutes } from './auth/routes.js';
+import { enableMobileClients } from './auth/mobile.js';
 import { gameRoutes } from './games/routes.js';
 import { statsRoutes } from './stats/routes.js';
 import { rangeRoutes } from './ranges/routes.js';
@@ -33,7 +34,8 @@ export async function buildApp(config, { logger = true, prisma, solver } = {}) {
   const app = Fastify({
     logger: logger && {
       // Never write passwords or session cookies to the logs
-      redact: ['req.headers.cookie', 'req.body.password', 'res.headers["set-cookie"]'],
+      redact: ['req.headers.cookie', 'req.headers.authorization', 'req.body.password',
+        'res.headers["set-cookie"]', 'res.headers["x-mobile-session"]'],
     },
   });
 
@@ -58,6 +60,7 @@ export async function buildApp(config, { logger = true, prisma, solver } = {}) {
   // Limits apply only to routes that ask for one (config.rateLimit)
   await app.register(rateLimit, { global: false });
 
+  if (config.mobileClients) enableMobileClients(app);
   await app.register(authRoutes, { prefix: '/api/auth' });
   await app.register(gameRoutes, { prefix: '/api/games' });
   await app.register(statsRoutes, { prefix: '/api' });

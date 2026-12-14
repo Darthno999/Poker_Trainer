@@ -1,8 +1,7 @@
 /**
  * authApi.js — Talks to the back-end's /api/auth routes (server/)
  *
- * The session lives in an httpOnly cookie that this code never sees: the
- * browser stores it and sends it back on its own.
+ * The transport handles the web cookie or the in-memory mobile session.
  *
  * Every call resolves (never throws) to:
  *   { ok: true,  user }                  — user = { id, email, username, tag, createdAt } (friend code: username#tag)

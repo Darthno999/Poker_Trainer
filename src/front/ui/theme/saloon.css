@@ -171,7 +171,18 @@
 .wood-btn--red   { background: linear-gradient(180deg, var(--red-hi), var(--red-lo)); }
 .wood-btn--green { background: linear-gradient(180deg, var(--green-hi), var(--green-lo)); }
 
-.wood-btn:hover:not(:disabled) { transform: translateY(-3px) scale(1.04); }
+@media (hover: hover) {
+  .wood-btn:hover:not(:disabled) { transform: translateY(-3px) scale(1.04); }
+}
+
+@media (pointer: coarse) {
+  .wood-btn {
+    min-height: 44px;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
 
 .wood-btn:active:not(:disabled) {
   transform: translateY(4px);

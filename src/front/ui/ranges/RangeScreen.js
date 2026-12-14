@@ -33,17 +33,17 @@ import { RangeGrid } from './RangeGrid.js';
 import { ExploreMode } from './ExploreMode.js';
 import { BuildMode } from './BuildMode.js';
 import { HistoryMode } from './HistoryMode.js';
+import { offlineMode } from '../../net/backend.js';
 
 const TABS = [
   { id: 'explore', label: '🔍 Explorer' },
   { id: 'build', label: '🖌️ Construire' },
-  { id: 'history', label: '📜 Mon historique' },
 ];
+if (!offlineMode) TABS.push({ id: 'history', label: '📜 Mon historique' });
 
 export class RangeScreen {
   /**
    * @param {{ getUser?: () => object | null }} [deps] — the logged-in player
-   *   (the AI's ranges come from the server: aiRanges.js)
    */
   constructor({ getUser = () => null } = {}) {
     injectRangeStyles();
@@ -112,6 +112,7 @@ export class RangeScreen {
     this.mode.enter?.(this);
     this.render();
     this.root.querySelector('.ranges-main').scrollTop = 0;
+    this.side.scrollTop = 0;
   }
 
   /** A hand in the panel's detail box (if the tab has one), with a note when it is pinned. */
@@ -119,7 +120,7 @@ export class RangeScreen {
     const box = this.side.querySelector('.detail');
     if (box && this.mode.detailHtml) {
       const pin = hand === this.grid.selected
-        ? '<p class="detail-pin">📌 Case fixée : clique-la de nouveau pour revenir au survol.</p>'
+        ? '<p class="detail-pin">📌 Sélectionne à nouveau cette case pour la détacher.</p>'
         : '';
       box.innerHTML = pin + this.mode.detailHtml(hand, this.mode.view());
     }
@@ -162,6 +163,9 @@ export class RangeScreen {
         const pinned = this.grid.selected !== hand;
         this.grid.select(pinned ? hand : null);
         this._describe(hand); // released: the same hand, without the pin note
+        if (pinned && window.matchMedia('(pointer: coarse)').matches) {
+          this.side.querySelector('.detail')?.scrollIntoView({ block: 'nearest' });
+        }
       },
       onPaint: (hand) => this.mode.paint?.(hand, this),
     });

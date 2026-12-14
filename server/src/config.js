@@ -23,6 +23,7 @@ export function loadConfig(env = process.env) {
     pepper: env.PASSWORD_PEPPER || null,
     // Cookies only over HTTPS in production (nginx); plain http://localhost in dev
     secureCookies: production,
+    mobileClients: env.ENABLE_MOBILE_CLIENTS === 'true',
     tableReconnectMs: Number(env.TABLE_RECONNECT_MS ?? 30_000),
     // Turn clock of a server table (see table/session.js); unset = its defaults
     tableTiming: {

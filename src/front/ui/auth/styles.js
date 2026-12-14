@@ -169,6 +169,26 @@ export function injectAuthStyles() {
       .auth-panel { padding-inline: 1rem; }
       .auth-form { padding-inline: .9rem; }
     }
+
+    @media (max-height: 600px) and (min-width: 500px) {
+      .auth { padding: 12px 12px 20px; }
+      .auth-panel { width: min(720px, 100%); padding: 16px; gap: 10px; }
+      .auth-sign, .auth-subtitle { display: none; }
+      .auth-tabs .wood-btn, .auth-submit, .auth-guest { font-size: 1.1rem; padding: 6px 12px; }
+      .auth-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        padding: 12px 14px 16px;
+        gap: 10px 14px;
+      }
+      .auth-field { gap: 3px; }
+      .auth-input { padding: 6px; min-height: 44px; font-size: 1rem; }
+      .auth-show { padding: 0 6px; font-size: 1rem; }
+      .auth-field .saloon-label { font-size: 1rem; }
+      .auth-hint, .auth-error { font-size: .9rem; }
+      .auth-message, .auth-submit { grid-column: 1 / -1; margin: 0; }
+    }
   `;
   document.head.appendChild(style);
 }

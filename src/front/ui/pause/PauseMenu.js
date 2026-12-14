@@ -25,6 +25,11 @@ export class PauseMenu {
     this._build();
 
     window.addEventListener('game:start', () => this._setInGame(true));
+    window.addEventListener('game:quit', () => {
+      this._paused = false;
+      this._backdrop.classList.remove('visible');
+      this._setInGame(false);
+    });
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this._inGame) this.toggle();
     });
@@ -50,9 +55,6 @@ export class PauseMenu {
   }
 
   quit() {
-    this._paused = false;
-    this._backdrop.classList.remove('visible');
-    this._setInGame(false);
     window.dispatchEvent(new CustomEvent('game:quit'));
   }
 

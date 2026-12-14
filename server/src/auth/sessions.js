@@ -15,6 +15,11 @@ import { randomBytes, createHash } from 'node:crypto';
 
 export const SESSION_COOKIE = 'sid';
 
+export function sessionToken(req) {
+  if (!req.mobileClient) return req.cookies[SESSION_COOKIE];
+  return /^Bearer ([\w-]{43})$/.exec(req.headers.authorization)?.[1];
+}
+
 const sha256 = (token) => createHash('sha256').update(token).digest('hex');
 
 export class Sessions {

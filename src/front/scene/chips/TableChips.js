@@ -45,6 +45,7 @@ export class TableChips {
     this.canvas  = renderer.domElement;
     this.feltY   = feltY;
     this.paused  = false;
+    this.compact = window.matchMedia('(orientation: landscape) and (max-height: 600px)');
 
     this.factory = new ChipModel(renderer);
     this.factory.warmUp();
@@ -87,7 +88,17 @@ export class TableChips {
         stackLabel: this._label(''),
         betLabel: this._label('', 'bet'),
       };
+      // On short screens, anchor each stack and its bet together. The
+      // individual piles project only a few pixels apart at phone scale.
+      const { x, z } = layout.cards;
+      const side = x > 0 ? 'left' : 'right';
+      const position = x === 0 ? 'player' : `${z > 0 ? 'far' : 'near'} ${side}`;
+      const group = document.createElement('div');
+      group.className = `chip-seat ${position}`;
+      group.append(seat.stackLabel, seat.betLabel);
+      this._labelLayer.appendChild(group);
       this._setStack(seat, stack);
+      this._drawBetLabel(seat);
       return seat;
     });
 
@@ -237,8 +248,18 @@ export class TableChips {
 
   _drawStackLabel(seat) {
     const amount = seat.stackAmount;
-    seat.stackLabel.innerHTML = `${seat.name} <b>${amount > 0 ? money(amount) : seat.out ? 'Éliminé' : 'Tapis !'}</b>`
-      + (seat.handText ? `<span class="hand">${seat.handText}</span>` : '');
+    const name = document.createElement('span');
+    name.className = 'seat-name';
+    name.textContent = seat.name;
+    const value = document.createElement('b');
+    value.textContent = amount > 0 ? money(amount) : seat.out ? 'Éliminé' : 'Tapis !';
+    seat.stackLabel.replaceChildren(name, ' ', value);
+    if (seat.handText) {
+      const hand = document.createElement('span');
+      hand.className = 'hand';
+      hand.textContent = seat.handText;
+      seat.stackLabel.appendChild(hand);
+    }
     seat.stackLabel.classList.toggle('out', !!seat.out);
   }
 
@@ -350,12 +371,19 @@ export class TableChips {
   }
 
   _placeLabels() {
+    if (!this._pot) return;
+    if (this.compact.matches) {
+      // A card close-up fills the frame and leaves no room for labels.
+      this._labelLayer.hidden = this.camera.position.y < this.feltY + 2;
+      return;
+    }
+    this._labelLayer.hidden = false;
+    const rect = this.canvas.getBoundingClientRect();
     const place = (el, anchor) => {
       if (!anchor || el.hidden) return;
       const p = this._tmp.copy(anchor).project(this.camera);
       const visible = p.z < 1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1;
       el.style.visibility = visible ? 'visible' : 'hidden';
-      const rect = this.canvas.getBoundingClientRect();
       const x = rect.left + (p.x * 0.5 + 0.5) * rect.width;
       const y = rect.top + (-p.y * 0.5 + 0.5) * rect.height;
       el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
@@ -364,6 +392,6 @@ export class TableChips {
       place(s.stackLabel, s.stackAnchor);
       place(s.betLabel, s.betAnchor);
     }
-    if (this._pot) place(this._pot.label, this._pot.anchor);
+    place(this._pot.label, this._pot.anchor);
   }
 }

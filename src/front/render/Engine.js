@@ -25,8 +25,7 @@ export class Engine {
     this.scene.fog = new THREE.FogExp2(0x0d0d0d, 0.035);
 
     // ── Camera ─────────────────────────────────────────────────────────────
-    const { innerWidth: w, innerHeight: h } = window;
-    this.camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+    this.camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     // Default position: slightly above and back, looking at the table center
     // Overview from the player's side, facing the dealer (see CameraMoves DEFAULT_*)
     this.camera.position.set(0, 9.5, -10);
@@ -38,13 +37,13 @@ export class Engine {
       antialias: true,
       alpha: false,
     });
-    this.renderer.setSize(w, h);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.shadowMap.enabled = true;
+    // Each of the six saloon lamps would render another 1024² shadow pass.
+    this.touch = window.matchMedia('(pointer: coarse)').matches;
+    this.renderer.shadowMap.enabled = !this.touch;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     // Physically-correct tone mapping for warm casino lighting
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.2;
+    this.renderer.toneMappingExposure = this.touch ? 1.65 : 1.2;
 
     // ── Clock for delta time ───────────────────────────────────────────────
     this.clock = new THREE.Clock();
@@ -53,7 +52,9 @@ export class Engine {
     this._updateCallback = null;
 
     // ── Resize handling ────────────────────────────────────────────────────
-    window.addEventListener('resize', this._onResize.bind(this));
+    this._onResize();
+    this._resizeObserver = new ResizeObserver(() => this._onResize());
+    this._resizeObserver.observe(this.canvas);
   }
 
   /**
@@ -82,11 +83,12 @@ export class Engine {
   // ── Private ──────────────────────────────────────────────────────────────
 
   _onResize() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    if (!w || !h) return;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const limit = this.touch ? Math.min(1.5, Math.sqrt(1_500_000 / (w * h))) : 2;
+    this.renderer.setDrawingBufferSize(w, h, Math.min(window.devicePixelRatio, limit));
   }
 }

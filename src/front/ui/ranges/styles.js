@@ -419,6 +419,31 @@ export function injectRangeStyles() {
     .saved-item .wood-btn { padding: .3rem .7rem; font-size: 1rem; }
     .status { min-height: 1.4em; }
     .status.error { color: #ffc2b5; }
+
+    @media (max-height: 600px) and (orientation: landscape) {
+      .ranges { padding: 8px 10px 14px; }
+      .ranges-panel { padding: 6px 10px 10px; gap: 6px; }
+      .ranges-head { display: none; }
+      .ranges-close { top: 6px; right: 8px; width: 44px; height: 44px; font-size: 1.15rem; }
+      .ranges-modes { flex-wrap: nowrap; padding: 0 52px 6px 0; }
+      .ranges-modes .wood-btn { flex-basis: 0; padding: 4px; font-size: 1rem; }
+      .ranges-left { position: static; gap: 8px; }
+      .ranges-side { padding: 12px; font-size: 1rem; gap: 10px; }
+      .ranges-title { font-size: 1.15rem; }
+      .ranges-situation { font-size: .95rem; }
+      .range-grid { gap: 2px; padding: 2px; max-width: 24rem; margin-inline: auto; }
+      .cell { font-size: clamp(.6rem, 1.55vw, .8rem); }
+      .mix { padding: 8px; }
+      .mix-row { grid-template-columns: auto minmax(0, 1fr) 3.6rem; gap: 6px; }
+      .mix-out { white-space: nowrap; }
+      .mix-slider { min-width: 0; }
+    }
+
+    @media (max-height: 600px) and (min-width: 600px) {
+      /* Keep the brush and hand details available while scrolling the grid. */
+      .ranges-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+      .ranges-side { position: sticky; top: 0; overflow-y: auto; max-height: calc(100vh - 104px); }
+    }
   `;
   document.head.appendChild(style);
 }

@@ -72,8 +72,14 @@ export function makeLabel(text, { toward = 'right' } = {}) {
     map: texture, depthTest: false, transparent: true, sizeAttenuation: false,
   }));
   // Without size attenuation the scale is a share of the view's height × 2·tan(fov/2)
-  const h = LABEL_SCREEN_HEIGHT * 2 * TAN_HALF_FOV;
-  sprite.scale.set(h * (W / H), h, 1);
+  const fitLabel = () => {
+    const height = window.innerHeight;
+    const pixels = Math.min(Math.max(48, height * LABEL_SCREEN_HEIGHT), window.innerWidth * 0.09);
+    const h = pixels / height * 2 * TAN_HALF_FOV;
+    sprite.scale.set(h * (W / H), h, 1);
+  };
+  fitLabel();
+  window.addEventListener('resize', fitLabel);
   sprite.center.set(toward === 'right' ? 0 : 1, 0.5); // anchored at the object's side
   sprite.setText = (next) => {
     if (next === shown) return;

@@ -13,10 +13,9 @@
  *   const live = watchSocial({ onFriends, onInvitations });   …   live.close();
  */
 
+import { liveEvents } from './liveEvents.js';
+
 /** @param {{ onFriends?: () => void, onInvitations?: () => void }} handlers */
 export function watchSocial({ onFriends, onInvitations }) {
-  const source = new EventSource('/api/friends/live');
-  source.addEventListener('friends', () => onFriends?.());
-  source.addEventListener('invitations', () => onInvitations?.());
-  return { close: () => source.close() };
+  return liveEvents('/api/friends/live', { friends: onFriends, invitations: onInvitations });
 }

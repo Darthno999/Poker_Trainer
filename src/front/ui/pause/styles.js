@@ -122,6 +122,21 @@ export function injectPauseStyles() {
       font-size: 1.05rem;
       color: var(--cream-dim);
     }
+
+    @media (pointer: coarse) {
+      .pause-hint { display: none; }
+    }
+
+    @media (max-height: 600px) {
+      .game-menu-btn { top: 8px; left: 8px; padding: 8px; }
+      .game-menu-btn > :last-child, .pause-hint { display: none; }
+      .pause-backdrop { overflow-y: auto; padding: 36px 12px 20px; }
+      .pause-panel { width: min(520px, 100%); margin: auto; padding: 12px 16px 18px; }
+      .pause-title { font-size: 1.65rem; margin-top: -40px; padding: 6px 20px; }
+      .pause-panel, .pause-view { gap: 12px; }
+      .pause-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .pause-actions .wood-btn, .pause-back { min-height: 44px; padding: 6px; font-size: 1.15rem; }
+    }
   `;
   document.head.appendChild(style);
 }
@@ -167,6 +182,12 @@ export function injectOptionsStyles() {
       font-weight: 800;
       font-size: 1.05rem;
       color: var(--cream-dim);
+    }
+
+    @media (max-height: 600px) {
+      .option-row { padding: 10px 14px; }
+      .option-choices .wood-btn { flex-basis: auto; padding: 6px; font-size: 1.05rem; }
+      .option-hint { font-size: .95rem; }
     }
   `;
   document.head.appendChild(style);

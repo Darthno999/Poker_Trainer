@@ -13,6 +13,8 @@
  * player, so the rest of the front works unchanged.
  */
 
+import { authenticateTable, tableUrl } from './backend.js';
+
 const PROTOCOL = 'table-websocket';
 const VERSION = 1;
 
@@ -105,7 +107,10 @@ export class RemoteGame {
         return;
       }
       this.socket = socket;
-      socket.onopen = () => this._send(openMessage(config));
+      socket.onopen = () => {
+        authenticateTable(socket);
+        this._send(openMessage(config));
+      };
       socket.onmessage = (event) => this._receive(event.data);
       socket.onerror = () => this._fail(new RemoteGameError('La connexion à la table a échoué.', 'CONNECTION_ERROR'));
       socket.onclose = () => this._closedByServer();
@@ -352,13 +357,16 @@ export class RemoteGame {
       return;
     }
     this.socket = socket;
-    socket.onopen = () => this._send({
-      type: 'reconnect',
-      requestId: `reconnect-${randomId()}`,
-      tableId: this.tableId,
-      playerToken: this._playerToken,
-      lastSeq: this._lastSeq,
-    });
+    socket.onopen = () => {
+      authenticateTable(socket);
+      this._send({
+        type: 'reconnect',
+        requestId: `reconnect-${randomId()}`,
+        tableId: this.tableId,
+        playerToken: this._playerToken,
+        lastSeq: this._lastSeq,
+      });
+    };
     socket.onmessage = (event) => this._receive(event.data);
     socket.onerror = () => socket.close();
     socket.onclose = () => this._closedByServer();
@@ -377,6 +385,7 @@ function openMessage(config) {
 }
 
 function defaultUrl() {
+  if (tableUrl) return tableUrl;
   if (typeof location === 'undefined') return 'ws://127.0.0.1:3100/ws/table';
   const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${protocol}//${location.host}/ws/table`;

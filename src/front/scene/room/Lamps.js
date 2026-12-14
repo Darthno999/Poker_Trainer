@@ -40,7 +40,10 @@ export class Lamps {
       console.warn('[Lamps] GLB failed, using fallback cylinder.');
     }
 
+    const touch = window.matchMedia('(pointer: coarse)').matches;
     LAMP_POSITIONS.forEach((pos, i) => {
+      // The lamp above the player's chair obscures the dealer in landscape.
+      if (touch && pos.x === 0) return;
       if (useGLB) {
         const model = gltf.scene.clone(true);
         model.scale.setScalar(scale);

@@ -63,6 +63,19 @@ function injectStyles() {
     }
 
     .user-badge-online[hidden] { display: none; }
+
+    @media (max-width: 800px), (max-height: 600px) {
+      .user-badge {
+        top: 6px;
+        right: 6px;
+        max-width: calc(100% - 12px);
+        padding: 3px 6px 7px;
+        gap: 6px;
+        overflow-x: auto;
+      }
+      .user-badge .wood-btn { flex: none; padding: 4px 8px; font-size: 1rem; }
+      .user-badge-name { font-size: 1rem; }
+    }
   `;
   document.head.appendChild(style);
 }

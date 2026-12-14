@@ -52,9 +52,8 @@ const DEFAULT_OPTIONS = [
  * `purify` drops options below that probability (leftover noise of the
  * average strategy — an expert shouldn't fold aces 0.1% of the time).
  */
-// For now every level plays the pure solver strategy; set to true to use the
-// per-level blends below.
-const USE_LEVELS = false;
+// Connected tables play the pure solver. For local practice the difficulty
+// controls how loosely opponents call and raise with the strength policy.
 const PURE = { solver: 1.0, temperature: 1.0, looseness: 0, purify: 0.03 };
 
 const LEVELS = {
@@ -101,7 +100,7 @@ export class PokerBot {
    * @returns {{ action: import('../poker/betting.js').PlayerAction, debug: object }}
    */
   decide(view) {
-    const level = USE_LEVELS ? (LEVELS[view.level] ?? LEVELS.regular) : PURE;
+    const level = this.strategy ? PURE : (LEVELS[view.level] ?? LEVELS.regular);
     const legal = legalActions(view.turn);
 
     // -- MCCFR lookup, only inside the solver's game --

@@ -20,6 +20,7 @@ import { StartCard } from './StartCard.js';
 import { InviteCard } from './InviteCard.js';
 import { makeLabel } from './canvasText.js';
 import { START_SECTION, ONLINE_SECTION } from '../../config/newGameOptions.js';
+import { offlineMode } from '../../net/backend.js';
 
 const FELT_Y_DEFAULT = 0.15;
 
@@ -28,9 +29,10 @@ const FELT_Y_DEFAULT = 0.15;
 // rot  : Y rotation in radians — the cards read the right way up from the player
 // Labels: plain text (a canvas has no emoji font everywhere: they'd be boxes)
 // toward: the side of the screen its label extends to (outward: no overlap)
+const INVITATION = offlineMode ? { id: 'ranges', label: 'Ranges' } : ONLINE_SECTION;
 const HAND_POSITIONS = [
   { x: 0.8,  z: 0.55, rot: Math.PI, section: START_SECTION, Kind: StartCard, label: 'Contre l\'IA', toward: 'left' },     // 0 — the deck
-  { x: -0.8, z: 0.55, rot: Math.PI, section: ONLINE_SECTION, Kind: InviteCard, label: 'Table en ligne', toward: 'right' }, // 1 — the invitation
+  { x: -0.8, z: 0.55, rot: Math.PI, section: INVITATION, Kind: InviteCard, label: INVITATION.label, toward: 'right' },
 ];
 const SCALE = 1.6;   // bigger than real cards: they must read from the overview (hidden in game)
 const LABEL_Y = 0.5; // labels float this high above the felt
@@ -81,10 +83,14 @@ export class StartCards {
       this._group.add(hand.group);
 
       const sign = makeLabel(label, { toward });
+      sign.userData.handIndex = i;
       sign.position.set(x, feltY + LABEL_Y, z);
       this._group.add(sign);
       this._labels.push({ sign, label, hand });
     });
+
+    // The label is often a larger touch target than the cards themselves.
+    this.targets = this._labels.flatMap(({ hand, sign }) => [...hand.getMeshes(), sign]);
 
     console.log(`[StartCards] ${this.hands.length} hands placed on the table.`);
   }

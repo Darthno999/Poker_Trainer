@@ -151,7 +151,7 @@ export class HistoryMode {
   }
 
   detailHtml(hand, view) {
-    if (!hand) return '<p class="dim">Passe la souris sur une case, ou clique dessus pour la garder affichée : combien de fois tu l’as reçue, ce que tu en as fait, et combien tu gagnes ou perds sur 100 mains par rapport à la théorie.</p>';
+    if (!hand) return '<p class="dim">Sélectionne une case pour voir combien de fois tu as reçu cette main, comment tu l’as jouée et combien tu gagnes ou perds sur 100 mains par rapport à la théorie.</p>';
     if (!this.model) return '<p class="dim">Chargement de la théorie…</p>';
     return comparisonHtml(this.model, this.spot, hand, view.counts[hand]);
   }

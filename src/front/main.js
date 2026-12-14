@@ -49,6 +49,7 @@ import { RangeScreen } from './ui/ranges/RangeScreen.js';
 import { AchievementToast } from './ui/AchievementToast.js';
 import { GameRecorder } from './game/GameRecorder.js';
 import { authApi } from './net/authApi.js';
+import { offlineMode } from './net/backend.js';
 import { PauseMenu } from './ui/pause/PauseMenu.js';
 import { ActionBar } from './ui/actionBar/ActionBar.js';
 import { TableController } from './game/TableController.js';
@@ -70,7 +71,9 @@ async function init() {
   let sharedTableId = null; // the online table the player waits at (friends' invitations go there)
   const showInvites = (n) => { invites = n; startCards?.setInvites(n); };
 
-  if (!AI_DEBUG) {
+  if (offlineMode) {
+    new WelcomeScreen();
+  } else if (!AI_DEBUG) {
     // Welcome → already logged in (session cookie)? straight in; otherwise the
     // login / sign-up screen (or "Jouer sans compte")
     const stats = new StatsMenu();
@@ -175,7 +178,7 @@ async function init() {
     cards: tableCards,
     chips: tableChips,
     actionBar,
-    remote: !AI_DEBUG,
+    remote: !AI_DEBUG && !offlineMode,
     onAchievements: (ids) => toast.show(ids),
   });
   tableCards.dealer = dealer; // cards leave the cowboy's hand
@@ -188,6 +191,15 @@ async function init() {
   // The range chart (badge "📖 Ranges", pause menu); the AI's ranges need the bot
   const ranges = new RangeScreen({ getUser: () => recorder.user });
   window.addEventListener('ranges:open', () => ranges.show());
+  if (offlineMode) {
+    // Keep the server's private strategy out of the app. Use the bot's
+    // built-in hand strength and pot odds policy for local practice.
+    const [{ PokerBot }, { CardAbstraction }] = await Promise.all([
+      import('../back/ai/PokerBot.js'),
+      import('../back/ai/mccfr/cardAbstraction.js'),
+    ]);
+    tableController.bot = new PokerBot(await CardAbstraction.load('/ai/mccfr/'), null);
+  }
   if (AI_DEBUG) {
     tableCards.revealAll = true;
     const [{ AiDebugPanel }, { PokerBot }] = await Promise.all([
@@ -252,7 +264,11 @@ async function init() {
 
   // 8. Overlay / UI
   const overlay = new Overlay();
-  new PauseMenu(); // top-left pause / quit, shown during a game
+  const pauseMenu = new PauseMenu();
+  if (import.meta.env.MODE === 'mobile') {
+    const { setupMobile } = await import('./mobile.js');
+    await setupMobile(pauseMenu);
+  }
 
   // 9. Events (raycasting, click → flip → overlay)
   const tableInput = new TableInput({
@@ -290,4 +306,15 @@ async function init() {
   engine.start();
 }
 
-init();
+init().catch((error) => {
+  console.error('Game initialization failed', error);
+  const loading = document.getElementById('loading-screen');
+  if (!loading) return;
+  const message = document.createElement('p');
+  message.textContent = 'Impossible de charger la salle de poker.';
+  const retry = document.createElement('button');
+  retry.className = 'wood-btn wood-btn--gold';
+  retry.textContent = 'Réessayer';
+  retry.addEventListener('click', () => location.reload());
+  loading.replaceChildren(message, retry);
+});

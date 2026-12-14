@@ -102,7 +102,7 @@ export class Brush {
       $('#mix-raise-out').textContent = `${this.raise} %`;
       $('#mix-call-out').textContent = `${this.call} %`;
       $('.mix-swatch').style.background = cellBackground(this.mix() ?? { fold: 1 }, ['raise', 'call']);
-      $('.mix-text').textContent = this.picking ? 'Clique sur une case pour reprendre son mélange…' : this.describe();
+      $('.mix-text').textContent = this.picking ? 'Sélectionne une case pour reprendre son mélange…' : this.describe();
       side.querySelectorAll('[data-brush]').forEach((b) => {
         const p = PURE.find((x) => x.id === b.dataset.brush);
         b.setAttribute('aria-pressed', String(this.raise === p.raise && this.call === p.call));

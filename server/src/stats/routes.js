@@ -19,7 +19,7 @@
  */
 
 import { requireUser } from '../auth/guard.js';
-import { SESSION_COOKIE } from '../auth/sessions.js';
+import { sessionToken } from '../auth/sessions.js';
 import { playerTotals } from './totals.js';
 import { solverReport } from './solverReport.js';
 import { dashboard } from './dashboard.js';
@@ -80,7 +80,7 @@ export async function statsRoutes(app) {
   });
 
   app.get('/leaderboard', async (req) => {
-    const user = await sessions.userFor(req.cookies[SESSION_COOKIE]);
+    const user = await sessions.userFor(sessionToken(req));
     const me = user?.id ?? -1;
     // RANK() gives equal players the same rank (1, 2, 2, 4…)
     const rows = await prisma.$queryRaw`

@@ -14,7 +14,7 @@ export class Lighting {
 
   _addAmbient() {
     // Fill doux pour éviter les ombres totalement noires
-    const ambient = new THREE.AmbientLight(0xffe0c0, 1.2);
+    const ambient = new THREE.AmbientLight(0xffe0c0, window.matchMedia('(pointer: coarse)').matches ? 1.8 : 1.2);
     this.scene.add(ambient);
     this.lights.push(ambient);
   }

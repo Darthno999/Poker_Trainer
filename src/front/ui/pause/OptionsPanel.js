@@ -63,11 +63,12 @@ export class OptionsPanel {
       }
       row.append(title, choices);
 
-      if (pref.hint || pref.key) {
+      const showKey = pref.key && !window.matchMedia('(pointer: coarse)').matches;
+      if (pref.hint || showKey) {
         const hint = document.createElement('p');
         hint.className = 'option-hint';
         hint.textContent = pref.hint ?? '';
-        if (pref.key) {
+        if (showKey) {
           const key = document.createElement('span');
           key.className = 'saloon-key';
           key.textContent = pref.key;

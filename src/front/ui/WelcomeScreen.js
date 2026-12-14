@@ -87,6 +87,24 @@ function injectStyles() {
       .welcome-controls { grid-template-columns: 1fr; gap: .3rem; }
       .welcome-controls dt { justify-self: start; margin-top: .5rem; }
     }
+
+    @media (max-height: 600px) {
+      .welcome {
+        overflow-y: auto;
+        pointer-events: auto;
+        padding: 34px 12px 20px;
+      }
+      .welcome-panel { width: min(510px, 100%); margin: auto; padding: 12px 20px 16px; gap: 12px; }
+      .welcome-sign { margin-top: -40px; font-size: clamp(1.25rem, 4vw, 2rem); padding: 6px 16px; }
+      .welcome-subtitle { font-size: 1rem; }
+      .welcome-controls { padding: 10px 12px; gap: 6px 14px; }
+      .welcome-controls dd { font-size: 1rem; }
+      .welcome-enter { padding: 6px 24px; font-size: 1.25rem; }
+    }
+
+    @media (max-height: 350px) {
+      .welcome-subtitle { display: none; }
+    }
   `;
   document.head.appendChild(style);
 }
@@ -105,13 +123,14 @@ export class WelcomeScreen {
 
     const panel = document.createElement('div');
     panel.className = 'welcome-panel wood-panel';
+    const touch = window.matchMedia('(pointer: coarse)').matches;
     panel.innerHTML = `
       <h1 class="welcome-sign wood-sign saloon-ol">Poker Transcendence</h1>
       <p class="welcome-subtitle">Texas Hold'em contre des intelligences artificielles</p>
       <dl class="welcome-controls leather">
-        <dt><span class="saloon-key">Clic gauche</span></dt><dd>Tourner la caméra</dd>
-        <dt><span class="saloon-key">Molette</span></dt><dd>Zoomer / dézoomer</dd>
-        <dt><span class="saloon-key">Clic sur la carte</span></dt><dd>Lancer une partie</dd>
+        <dt><span class="saloon-key">${touch ? 'Glisser' : 'Clic gauche'}</span></dt><dd>Tourner la caméra</dd>
+        <dt><span class="saloon-key">${touch ? 'Pincer' : 'Molette'}</span></dt><dd>Zoomer / dézoomer</dd>
+        <dt><span class="saloon-key">${touch ? 'Toucher la carte' : 'Clic sur la carte'}</span></dt><dd>Lancer une partie</dd>
       </dl>
       <button type="button" class="welcome-enter wood-btn wood-btn--red">Entrer dans la salle</button>
     `;

@@ -59,7 +59,9 @@ export class TableInput {
     this._onMouseMove = this._handleMouseMove.bind(this);
     this._onClick     = this._handleClick.bind(this);
     this._onKeyDown   = this._handleKeyDown.bind(this);
-    this._onPointerDown = (e) => { this._downAt = { x: e.clientX, y: e.clientY }; };
+    this._onPointerDown = (e) => {
+      this._downAt = e.isPrimary ? { x: e.clientX, y: e.clientY } : null;
+    };
     this._onContextMenu = (e) => {
       if (!this._closedUp()) return;
       e.preventDefault();
@@ -73,7 +75,7 @@ export class TableInput {
   /** Register all DOM event listeners. */
   init() {
     const canvas = this.engine.canvas;
-    canvas.addEventListener('mousemove', this._onMouseMove);
+    canvas.addEventListener('pointermove', this._onMouseMove);
     canvas.addEventListener('click',     this._onClick);
     canvas.addEventListener('pointerdown', this._onPointerDown);
     canvas.addEventListener('contextmenu', this._onContextMenu);
@@ -111,7 +113,7 @@ export class TableInput {
 
   /** Remove all event listeners (call on cleanup / hot-reload). */
   destroy() {
-    this.engine.canvas.removeEventListener('mousemove', this._onMouseMove);
+    this.engine.canvas.removeEventListener('pointermove', this._onMouseMove);
     this.engine.canvas.removeEventListener('click',     this._onClick);
     this.engine.canvas.removeEventListener('pointerdown', this._onPointerDown);
     this.engine.canvas.removeEventListener('contextmenu', this._onContextMenu);
@@ -122,7 +124,7 @@ export class TableInput {
   // ── Private ────────────────────────────────────────────────────────────────
 
   _handleMouseMove(event) {
-    if (this._overlayOpen) return;
+    if (this._overlayOpen || event.pointerType === 'touch') return;
     if (this._inGame) {
       const closedUp = this._closedUp();
       if (!closedUp) this._look(this._lookTarget(event));
@@ -140,12 +142,19 @@ export class TableInput {
 
   _handleClick(event) {
     if (this._overlayOpen) return;
+    const d = this._downAt;
+    if (!d || Math.hypot(event.clientX - d.x, event.clientY - d.y) > 8) return;
     if (this._inGame) return this._handleGameClick(event);
 
     const hand = this._rayCaster.getHandAtEvent(event);
     if (!hand) return;
+    if (hand.section.id === 'ranges') {
+      window.dispatchEvent(new CustomEvent('ranges:open'));
+      return;
+    }
 
     // 1. Select (flip) the hand
+    this._overlayOpen = true;
     this.startCards.selectHand(hand.index);
 
     // 2. Animate camera to the player's seat (whichever object was clicked)
@@ -153,7 +162,6 @@ export class TableInput {
 
     // 3. Show overlay after a short delay (let camera start moving)
     setTimeout(() => {
-      this._overlayOpen = true;
       this.overlay.show(hand.section);
       // Disable orbit while overlay is open
       this.cameraController.controls.enabled = false;
@@ -162,20 +170,44 @@ export class TableInput {
 
   /** In game: a click (not the end of a drag) on the own hand / the board. */
   _handleGameClick(event) {
-    const d = this._downAt;
-    if (d && Math.hypot(event.clientX - d.x, event.clientY - d.y) > 6) return; // was a drag
     if (this._closedUp()) return this._backToSeat();
 
     // While looking at the hand / board, it has left its spot: a click means it
     const looking = this._looking;
     const mesh = looking ? null : this._tableCardAt(event);
-    const area = looking ? this.tableCards.closeUpArea(looking) : mesh && this.tableCards.closeUpTarget(mesh);
+    let area = looking ? this.tableCards.closeUpArea(looking) : mesh && this.tableCards.closeUpTarget(mesh);
+    if (!area && this.engine.touch) area = this._touchArea(event);
     if (!area) return;
     this._look(null);
     this._closeUp = area.kind;
     // From above, the hand lies face up where it is; the board is face up already
     this.tableCards.peekHand(area.kind === 'hand' ? 'flat' : null);
     this._cameraMoves.closeUp(area);
+  }
+
+  /** Fill gaps between cards and give each group a 44px touch target.
+   * Choose the nearest centre when the hand and board targets overlap. */
+  _touchArea(event) {
+    const { camera, canvas } = this.engine;
+    const rect = canvas.getBoundingClientRect();
+    let nearest = null;
+    let distance = Infinity;
+    for (const kind of ['hand', 'board']) {
+      const area = this.tableCards.closeUpArea(kind);
+      if (!area) continue;
+      const p = area.centre.clone().project(camera);
+      const dx = event.clientX - rect.left - (1 + p.x) * rect.width / 2;
+      const dy = event.clientY - rect.top - (1 - p.y) * rect.height / 2;
+      const scale = camera.getFocalLength() * rect.height / camera.getFilmHeight();
+      const width = area.width * scale / camera.position.distanceTo(area.centre);
+      if (Math.abs(dx) > Math.max(22, width / 2) || Math.abs(dy) > 22) continue;
+      const d = Math.hypot(dx, dy);
+      if (d < distance) {
+        distance = d;
+        nearest = area;
+      }
+    }
+    return nearest;
   }
 
   /**

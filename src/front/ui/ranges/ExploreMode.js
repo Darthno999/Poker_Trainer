@@ -48,7 +48,7 @@ export class ExploreMode {
   }
 
   detailHtml(hand, view) {
-    if (!hand) return '<p class="dim">Passe la souris sur une case pour tout savoir sur cette main ; clique dessus pour la garder affichée.</p>';
+    if (!hand) return '<p class="dim">Sélectionne une case pour afficher les détails de cette main.</p>';
     const n = combos(hand);
     const eq = aiRangesNow()?.equity?.[hand];
     const mix = view.range[hand] ?? {};

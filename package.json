@@ -15,9 +15,15 @@
     "server": "npm --prefix server run dev",
     "test:server": "npm --prefix server test",
     "ai:equity": "node scripts/equity-matrix.mjs",
-    "docs:man": "node scripts/docs/build-man.mjs"
+    "docs:man": "node scripts/docs/build-man.mjs",
+    "build:mobile": "node scripts/build-mobile.mjs",
+    "mobile:sync": "npm run build:mobile && cap sync"
   },
   "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1",
     "@fontsource/lilita-one": "^5.3.0",
     "@fontsource/nunito": "^5.3.0",
     "@fontsource/rye": "^5.3.0",
@@ -26,7 +32,9 @@
     "three": "^0.169.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
     "concurrently": "^9.2.4",
+    "sharp": "^0.34.5",
     "vite": "^5.4.0"
   }
 }

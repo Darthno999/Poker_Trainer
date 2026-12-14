@@ -264,6 +264,88 @@ export function injectActionBarStyles() {
       .action-quick .sub { font-size: .8rem; }
       .raise-slider { flex-basis: 100%; }
     }
+
+    @media (orientation: landscape) and (max-height: 600px) {
+      .action-bar {
+        width: min(940px, calc(100% - 12px));
+        bottom: 6px;
+      }
+
+      .action-card {
+        padding: 4px 7px 8px;
+        border-width: 3px;
+        border-radius: 12px;
+        box-shadow: inset 0 2px 0 #fff3, 0 4px 0 var(--outline);
+        max-height: calc(100dvh - 12px);
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+      .action-card::before { display: none; }
+      .action-card .wood-btn {
+        min-height: 44px;
+        border: 2px solid var(--outline);
+        border-radius: 9px;
+        padding: 2px;
+        font-size: clamp(13px, 2vw, 17px);
+        box-shadow: inset 0 2px 0 #fff6, 0 3px 0 var(--outline);
+        touch-action: manipulation;
+      }
+
+      .action-actions:not([hidden]) {
+        display: flex;
+        align-items: stretch;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px 9px;
+      }
+      .action-note, .action-timer, .action-timer.urgent, .action-info {
+        font-size: clamp(13px, 1.85vw, 16px);
+        padding: 0;
+        gap: 12px;
+      }
+      .action-note {
+        flex-basis: 100%;
+        font-size: 13px;
+        order: -1;
+      }
+      .action-info { flex: 1 1 85%; }
+
+      /* Share one row so the controls stay below the player's cards. */
+      .action-buttons { flex: 1 1 46%; gap: 6px; }
+      .action-quick { flex: 1 1 50%; gap: 5px; margin: 0; }
+      .action-quick .wood-btn {
+        font-size: clamp(12px, 1.8vw, 16px);
+        white-space: normal;
+      }
+      .action-quick .quick-allin { outline-width: 2px; outline-offset: -4px; }
+      .action-card .sub { font-size: clamp(11px, 1.65vw, 14px); margin: 0; }
+
+      .raise-panel {
+        flex-basis: 100%;
+        padding: 6px;
+        gap: 6px;
+        margin-bottom: 0;
+        outline: none;
+        border-width: 2px;
+      }
+      .raise-panel.open ~ .action-buttons { display: none; }
+      .raise-row, .raise-presets, .raise-confirm-row { gap: 6px; }
+      .raise-label, .raise-input { font-size: 16px; }
+      .raise-slider { height: 44px; }
+      .raise-presets .wood-btn { flex-basis: 54px; }
+      .raise-confirm-row .wood-btn { padding-inline: 16px; }
+      .raise-error { min-height: 0; font-size: 14px; }
+      .raise-error:empty { display: none; }
+
+      .action-message:not([hidden]) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        font-size: 16px;
+      }
+      .action-message .wood-btn { margin: 0; flex-shrink: 0; padding-inline: 12px; }
+    }
   `;
   document.head.appendChild(style);
 }

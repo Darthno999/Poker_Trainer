@@ -8,6 +8,7 @@
 import { randomUUID } from 'node:crypto';
 import { TableSession } from './session.js';
 import { SharedTable } from './shared.js';
+import { readMobileSession } from '../auth/mobile.js';
 
 const PROTOCOL = 'table-websocket';
 const VERSION = 1;
@@ -18,7 +19,7 @@ export async function tableRoutes(app) {
     const origin = request.headers.origin;
     const forwardedProtocol = request.headers['x-forwarded-proto']?.split(',')[0]?.trim();
     const expectedOrigin = `${forwardedProtocol || (app.config.production ? 'https' : 'http')}://${request.headers.host}`;
-    const originAllowed = origin && (origin === expectedOrigin || app.config.wsAllowedOrigins.includes(origin));
+    const originAllowed = origin && (request.mobileClient || origin === expectedOrigin || app.config.wsAllowedOrigins.includes(origin));
     if ((app.config.production && !origin) || (origin && !originAllowed)) {
       socket.close(1008, 'Origin not allowed');
       return;
@@ -28,9 +29,22 @@ export async function tableRoutes(app) {
     // below still waits for the database would be lost (no listener yet).
     // Kept here, then handled in order once the listener is in place.
     const early = [];
-    const keep = (raw) => early.push(raw);
-    socket.on('message', keep);
-    const user = await app.sessions.userFor(request.cookies?.sid);
+    const keep = (raw) => {
+      if (early.length >= 8 || raw.length > app.config.wsMaxMessageBytes) {
+        socket.close(1009, 'Early message limit exceeded');
+        return;
+      }
+      early.push(raw);
+    };
+    if (!request.mobileClient) socket.on('message', keep);
+    const token = request.mobileClient ? await readMobileSession(socket, keep) : request.cookies?.sid;
+    if (socket.readyState !== socket.OPEN) return;
+    const user = await app.sessions.userFor(token);
+    if (socket.readyState !== socket.OPEN) return;
+    if (request.mobileClient && token && !user) {
+      socket.close(1008, 'Session expired');
+      return;
+    }
     // The table this socket talks to: a fresh one, until a reconnect hands the
     // socket over to the live table it belonged to.
     let table = new TableSession({

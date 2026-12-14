@@ -9,14 +9,12 @@
  *   const live = watchHands({ onHand, onStatus });   …   live.close();
  */
 
+import { liveEvents } from './liveEvents.js';
+
 /**
  * @param {{ onHand: (data: { gameId: number, handNo: number }) => void,
  *           onStatus?: (connected: boolean) => void }} handlers
  */
 export function watchHands({ onHand, onStatus }) {
-  const source = new EventSource('/api/stats/live');
-  source.addEventListener('hand', (e) => onHand(JSON.parse(e.data)));
-  source.addEventListener('open', () => onStatus?.(true));
-  source.addEventListener('error', () => onStatus?.(false));
-  return { close: () => source.close() };
+  return liveEvents('/api/stats/live', { hand: onHand }, onStatus);
 }

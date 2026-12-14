@@ -9,6 +9,7 @@
 
 import { ALL_HANDS, RANGE_NAME_MAX, rangeStats } from '../../../back/poker/ranges.js';
 import { rangesApi } from '../../net/rangesApi.js';
+import { offlineMode } from '../../net/backend.js';
 import { esc, pct, comboLegendHtml, presetPickerHtml } from './html.js';
 import { loadDraft, saveDraft } from './draftStore.js';
 import { presetView } from './ExploreMode.js';
@@ -57,7 +58,7 @@ export class BuildMode {
   view() {
     return {
       name: this._current()?.name ?? 'Ma range',
-      situation: 'Peins les cases avec un pinceau : clique, ou glisse sur plusieurs cases.',
+      situation: 'Choisis un pinceau, puis sélectionne une case ou glisse le long d’une ligne.',
       actions: ACTIONS_USED,
       range: Object.fromEntries(ALL_HANDS.map((h) => [h, this.draft.range[h] ?? { fold: 1 }])),
     };
@@ -67,8 +68,7 @@ export class BuildMode {
     return `
       <h3>Pinceau</h3>
       ${this.brush.html()}
-      <p class="dim">Clique sur une case, ou garde le bouton appuyé et glisse pour en peindre plusieurs.
-      Les curseurs font un <b>mélange</b> : la main sera jouée de plusieurs façons, dans ces proportions (le reste : se coucher).
+      <p class="dim">Les curseurs font un <b>mélange</b> : la main sera jouée de plusieurs façons, dans ces proportions (le reste : se coucher).
       La gomme remet en « se coucher ».</p>
       <h3>Ta range</h3>
       ${comboLegendHtml(view)}
@@ -77,7 +77,7 @@ export class BuildMode {
         <button type="button" class="wood-btn wood-btn--grey ranges-clear">Tout effacer</button>
       </div>
       ${presetPickerHtml(null, { id: 'ranges-copy', label: 'Partir d’un modèle', placeholder: 'Choisir une range à copier…' })}
-      <h3>Mes ranges enregistrées</h3>
+      <h3>${offlineMode ? 'Mon brouillon' : 'Mes ranges enregistrées'}</h3>
       ${this._savedHtml()}`;
   }
 
@@ -160,6 +160,7 @@ export class BuildMode {
   }
 
   _savedHtml() {
+    if (offlineMode) return '<p class="notice">Ton brouillon est enregistré sur cet appareil.</p>';
     if (!this.getUser()) {
       return '<p class="notice">Connecte-toi pour enregistrer tes ranges sur ton compte et les retrouver sur n’importe quel ordinateur. En attendant, ta range reste dans ce navigateur.</p>';
     }

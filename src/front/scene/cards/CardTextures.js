@@ -10,12 +10,14 @@ import * as THREE from 'three';
 
 const FACE_DIR    = '/textures/cards/deck/';
 const BACK_URL    = '/textures/cards/card.jpg';
-const FACE_HEIGHT = 1024;
-const FACE_WIDTH  = Math.round(FACE_HEIGHT * (240 / 336)); // SVG viewBox ratio
+// All 52 faces are eventually cached. Keep the CPU canvas and GPU texture
+// at half resolution on phones, where even a close-up fits in 512 pixels.
 
 export class CardTextures {
   /** @param {THREE.WebGLRenderer} [renderer] — used for max anisotropy */
   constructor(renderer) {
+    this._height = window.matchMedia('(pointer: coarse)').matches ? 512 : 1024;
+    this._width = Math.round(this._height * (240 / 336)); // SVG viewBox ratio
     this._anisotropy = renderer ? renderer.capabilities.getMaxAnisotropy() : 1;
 
     /** @type {Map<string, THREE.CanvasTexture>} */
@@ -43,11 +45,11 @@ export class CardTextures {
     if (tex) return tex;
 
     const canvas = document.createElement('canvas');
-    canvas.width  = FACE_WIDTH;
-    canvas.height = FACE_HEIGHT;
+    canvas.width  = this._width;
+    canvas.height = this._height;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, FACE_WIDTH, FACE_HEIGHT);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     tex = new THREE.CanvasTexture(canvas);
     this._setup(tex);
@@ -55,7 +57,7 @@ export class CardTextures {
 
     const img = new Image();
     img.onload = () => {
-      ctx.drawImage(img, 0, 0, FACE_WIDTH, FACE_HEIGHT);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       tex.needsUpdate = true;
     };
     img.onerror = () => console.warn(`[CardTextures] Missing face: ${code}`);
