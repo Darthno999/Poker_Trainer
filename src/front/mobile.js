@@ -17,7 +17,7 @@ export async function setupMobile(pauseMenu) {
         guest.click();
       } else if (document.querySelector('.game-menu-btn.visible, .ranges, .stats') ||
                  document.querySelector('.overlay-backdrop')?.getClientRects().length) {
-        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       } else {
         App.minimizeApp();
       }

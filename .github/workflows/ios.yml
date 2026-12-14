@@ -47,21 +47,29 @@ jobs:
           name: Poker-Trainer-unsigned
           path: Poker-Trainer-unsigned.ipa
           if-no-files-found: error
-      - name: Launch on an iPhone simulator
+      - name: Start an available iPhone
         run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App \
-            -configuration Debug -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/BuildApp" build
           device=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
           runtimes = json.load(sys.stdin)["devices"]
-          print(next(d["udid"] for devices in runtimes.values() for d in devices if d["name"].startswith("iPhone")))
+          phones = [(runtime.split(".iOS-")[1], d["udid"]) for runtime, devices in runtimes.items()
+                    if ".iOS-" in runtime for d in devices if d["name"].startswith("iPhone")]
+          print(max(phones, key=lambda p: tuple(map(int, p[0].split("-"))))[1])
           ')
-          xcrun simctl bootstatus "$device" -b
-          xcrun simctl install "$device" "$RUNNER_TEMP/BuildApp/Build/Products/Debug-iphonesimulator/App.app"
-          xcrun simctl launch "$device" com.pokertrainer.saloon
-          sleep 20
-          xcrun simctl io "$device" screenshot iphone.png
+          echo "IPHONE_UDID=$device" >> "$GITHUB_ENV"
+          xcrun simctl boot "$device"
+      - name: Compile for the selected simulator
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App \
+            -configuration Debug -destination "id=$IPHONE_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/BuildApp" ONLY_ACTIVE_ARCH=YES build
+      - name: Install and launch the game
+        timeout-minutes: 5
+        run: |
+          xcrun simctl install "$IPHONE_UDID" "$RUNNER_TEMP/BuildApp/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl launch "$IPHONE_UDID" com.pokertrainer.saloon
+          sleep 30
+          xcrun simctl io "$IPHONE_UDID" screenshot iphone.png
       - uses: actions/upload-artifact@v7
         with:
           name: iPhone-simulator
